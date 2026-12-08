@@ -1,1 +1,5 @@
 .venv/
+
+# Over 50MB: archived on Box, fetched by acquire_data.py
+data/raw/FAO_CP.csv
+__pycache__/

@@ -50,6 +50,28 @@ def clean_cpi():
     return annual
 
 
+def integration_report(sources, integrated, keys):
+    """Per-source match statistics for the (iso3, year) join."""
+    matched_keys = set(map(tuple, integrated[keys].to_numpy()))
+    matched_countries = set(integrated["iso3"])
+    rows = []
+    for name, df in sources.items():
+        window = df[df["year"].between(integrated["year"].min(), integrated["year"].max())]
+        window_keys = set(map(tuple, window[keys].to_numpy()))
+        unmatched = sorted(set(window["iso3"]) - matched_countries)
+        rows.append({
+            "source": name,
+            "rows_total": len(df),
+            "rows_in_window": len(window),
+            "rows_matched": len(window_keys & matched_keys),
+            "match_rate_pct": round(100 * len(window_keys & matched_keys) / len(window_keys), 1),
+            "countries_in_window": window["iso3"].nunique(),
+            "countries_matched": len(set(window["iso3"]) & matched_countries),
+            "countries_unmatched": ";".join(unmatched),
+        })
+    return pd.DataFrame(rows)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -63,11 +85,15 @@ def main():
 
     keys = ["iso3", "year"]
     integrated = (emissions
-                  .merge(fpi.drop(columns="country"), on=keys)
-                  .merge(cpi.drop(columns="country"), on=keys))
+                  .merge(fpi.drop(columns="country"), on=keys, validate="one_to_one")
+                  .merge(cpi.drop(columns="country"), on=keys, validate="one_to_one"))
     integrated = integrated[integrated["year"].between(START_YEAR, END_YEAR)]
     integrated = integrated.dropna(subset=["food_infl_pct"])
     integrated.to_csv(OUT / "integrated.csv", index=False)
+
+    integration_report(
+        {"emissions": emissions, "fpi": fpi, "cpi": cpi}, integrated, keys
+    ).to_csv(OUT / "integration_report.csv", index=False)
 
     print(f"emissions:  {len(emissions):,} rows")
     print(f"fpi:        {len(fpi):,} rows")

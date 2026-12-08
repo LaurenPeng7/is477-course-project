@@ -1,1 +1,26 @@
 # is477-course-project
+
+## Key files
+
+- [`acquire_data.py`](acquire_data.py): downloads the raw datasets and verifies their SHA-256 checksums
+- [`data_cleaning.py`](data_cleaning.py): cleans the three raw datasets and integrates them on `(iso3, year)`
+- [`docs/integration.md`](docs/integration.md): linkage key, harmonization steps, join procedure and match rates
+- [`data/clean/integrated.csv`](data/clean/integrated.csv): integrated analysis table
+- [`data/clean/integration_report.csv`](data/clean/integration_report.csv): per-source match statistics
+
+## Data acquisition
+
+Run `python acquire_data.py` to download the raw data into `data/raw/` and check
+each file against its recorded SHA-256 checksum. Files that are already present
+and pass the check are not downloaded again. The script exits with an
+error if any file is missing or fails its checksum.
+
+| File | Size | Source | SHA-256 |
+|---|---|---|---|
+| `FAO_CP.csv` | 83 MB | [World Bank Data360](https://data360files.worldbank.org/data360-data/data/FAO_CP/FAO_CP.csv); archived copy on [Box](https://uofi.box.com/s/rggh647a57c08sz0mu2syjgg3qnx497p) | `13f5880792dedec9fefa9ed89be3f5db37df0f5526ea35da5d91ad5f8ffcc13e` |
+| `FAO_EMSTOT.csv` | 4.8 MB | [World Bank Data360](https://data360files.worldbank.org/data360-data/data/FAO_EMSTOT/FAO_EMSTOT.csv); also committed in this repository | `d0a4210bc616e7b4ed4c15a869784657c3f72d668de9004569d3d15c4e657fed` |
+| `WB_WDI_AG_PRD_FOOD_XD.csv` | 5.2 MB | [World Bank Data360](https://data360files.worldbank.org/data360-data/data/WB_WDI/WB_WDI_AG_PRD_FOOD_XD.csv); also committed in this repository | `6dee1e330cb52c9b7ea758dfbfba06e24afc96799af0061450a7635ecbeaf1ea` |
+
+`FAO_CP.csv` is larger than 50 MB, so it is not committed. If Data360 has
+updated the file since our snapshot, its checksum will no longer match, and the
+script falls back to the archived copy on Box.
