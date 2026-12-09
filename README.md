@@ -12,7 +12,7 @@ Food systems are a major source of greenhouse gas emissions. In addition, food p
 
 Our research question: How are food price inflation and changes in food production associated with changes in agrifood-system greenhouse gas emissions across countries from 2001-2021?
 
-We combined 3 datasets from World Bank Data360. The first dataset reports total greenhouse gas emissions from agrifood systems in kilotonnes of carbon dioxide equivalent. The second one is the World Bank's food production index, measuring food ouput relative to a 2014-2016 baseline. The third dataset contains monthly consumer price indices for food and all goods. All 3 identify locations with 3-letter country codes and report time periods, so they can be linked by country and year.
+We combined 3 datasets from World Bank Data360. The first dataset reports total greenhouse gas emissions from agrifood systems in kilotonnes of carbon dioxide equivalent. The second one is the World Bank's food production index, measuring food output relative to a 2014-2016 baseline. The third dataset contains monthly consumer price indices for food and all goods. All 3 identify locations with 3-letter country codes and report time periods, so they can be linked by country and year.
 
 Our workflow removes regional and income-group totals, drops missing observations, and converts monthly price data into annual averages, keeping only years with all 12 months. Then, we calculate yearly inflation and join the 3 sources, keeping only the countries/years present in all of them. The final table results in 3,843 rows covering 186 countries from 2001-2021, with no missing values.
 
@@ -64,7 +64,7 @@ Naming conventions:
 - Raw files keep the provider's dataset code as their name (for example `FAO_EMSTOT.csv`), so each file can be traced back to its source.
 - Cleaned files are named `<dataset>_clean.csv`, and the joined table is `integrated.csv`.
 - Column names are lowercase with underscores and include the unit where it helps (`ghg_afs_kt`, `food_infl_pct`).
-- Scripts are named after the step they perform (`acquire_data.py`, `data_cleaning.py`, `quality_check.py`,
+- Scripts are named after the step they perform (`acquire_data.py`, `data_cleaning.py`, `quality_check.py`, `analysis.py`), and `run_all.py` runs them in order.
 
 ## Data profile
 
@@ -207,25 +207,6 @@ Requires Python 3.12 or newer (tested with 3.13) and an internet connection.
 
 This runs [acquire_data.py](acquire_data.py), [data_cleaning.py](data_cleaning.py), [quality_check.py](quality_check.py) and [analysis.py](analysis.py) in order. Column definitions are in the [data dictionary](docs/data_dictionary.md), and project metadata is in [docs/metadata.json](docs/metadata.json). Code is under the [MIT License](LICENSE); data terms are in [DATA_LICENSE.md](DATA_LICENSE.md).
 
-## References
-
-- FAO. 2026. Consumer Price Indices. Accessed through World Bank Data360, October 2026. https://data360.worldbank.org/en/dataset/FAO_CP. License: CC BY 4.0.
-- FAO. 2026. Emissions Totals. Accessed through World Bank Data360, October 2026. https://data360.worldbank.org/en/dataset/FAO_EMSTOT. License: CC BY 4.0.
-- World Bank. 2026. World Development Indicators: Food production index (AG.PRD.FOOD.XD). Original source: FAO. Accessed December 2026. https://data.worldbank.org/indicator/AG.PRD.FOOD.XD. License: CC BY 4.0.
-- Python Software Foundation. Python. https://www.python.org
-- The pandas development team. pandas 3.0.5. https://doi.org/10.5281/zenodo.3509134
-- Harris, C. R., et al. (2020). Array programming with NumPy. Nature, 585, 357-362. https://doi.org/10.1038/s41586-020-2649-2
-- Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. Computing in Science & Engineering, 9(3), 90-95. https://doi.org/10.1109/MCSE.2007.55
-- pycountry 26.2.16. https://pypi.org/project/pycountry/
-
-## Key files
-
-- [`acquire_data.py`](acquire_data.py): downloads the raw datasets and verifies their SHA-256 checksums
-- [`data_cleaning.py`](data_cleaning.py): cleans the three raw datasets and integrates them on `(iso3, year)`
-- [`docs/integration.md`](docs/integration.md): linkage key, harmonization steps, join procedure and match rates
-- [`data/clean/integrated.csv`](data/clean/integrated.csv): integrated analysis table
-- [`data/clean/integration_report.csv`](data/clean/integration_report.csv): per-source match statistics
-
 ## Data acquisition
 
 Run `python acquire_data.py` to download the raw data into `data/raw/` and check
@@ -242,3 +223,32 @@ error if any file is missing or fails its checksum.
 `FAO_CP.csv` is larger than 50 MB, so it is not committed. If Data360 has
 updated the file since our snapshot, its checksum will no longer match, and the
 script falls back to the archived copy on Box.
+
+## Key files
+
+| File | Purpose |
+|---|---|
+| [run_all.py](run_all.py) | Runs the whole workflow in order |
+| [acquire_data.py](acquire_data.py) | Downloads the raw datasets and verifies their SHA-256 checksums |
+| [data_cleaning.py](data_cleaning.py) | Cleans the three raw datasets and integrates them on `(iso3, year)` |
+| [quality_check.py](quality_check.py) | Runs the data quality checks |
+| [analysis.py](analysis.py) | Produces the trend, correlation and lagged-correlation results |
+| [data/clean/integrated.csv](data/clean/integrated.csv) | Integrated analysis table |
+| [data/clean/integration_report.csv](data/clean/integration_report.csv) | Match statistics for each source in the join |
+| [results/quality/quality_report.csv](results/quality/quality_report.csv) | Data quality report |
+| [results/analysis/](results/analysis) | Analysis tables and figures |
+| [docs/integration.md](docs/integration.md) | Linkage key, harmonization steps, join procedure and match rates |
+| [docs/data_dictionary.md](docs/data_dictionary.md) | Column definitions for the integrated table |
+| [docs/metadata.json](docs/metadata.json) | Schema.org metadata |
+| [LICENSE](LICENSE), [DATA_LICENSE.md](DATA_LICENSE.md) | Code and data licenses |
+
+## References
+
+- FAO. 2026. Consumer Price Indices. Accessed through World Bank Data360, October 2026. https://data360.worldbank.org/en/dataset/FAO_CP. License: CC BY 4.0.
+- FAO. 2026. Emissions Totals. Accessed through World Bank Data360, October 2026. https://data360.worldbank.org/en/dataset/FAO_EMSTOT. License: CC BY 4.0.
+- World Bank. 2026. World Development Indicators: Food production index (AG.PRD.FOOD.XD). Original source: FAO. Accessed December 2026. https://data.worldbank.org/indicator/AG.PRD.FOOD.XD. License: CC BY 4.0.
+- Python Software Foundation. Python. https://www.python.org
+- The pandas development team. pandas 3.0.5. https://doi.org/10.5281/zenodo.3509134
+- Harris, C. R., et al. (2020). Array programming with NumPy. Nature, 585, 357-362. https://doi.org/10.1038/s41586-020-2649-2
+- Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. Computing in Science & Engineering, 9(3), 90-95. https://doi.org/10.1109/MCSE.2007.55
+- pycountry 26.2.16. https://pypi.org/project/pycountry/
