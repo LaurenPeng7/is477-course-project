@@ -32,7 +32,7 @@ We organized the project around the USGS Science Data Lifecycle Model, which has
 
 | Stage | What we did | Where |
 |---|---|---|
-| Plan | Defined the research question, chose the datasets and revised the plan when the US employment design proved too small | [Project plan](Milestone%202_%20Project%20Plan%20IS%20477%20-%20Blue%20Guys.md), [StatusReport.md](StatusReport.md) |
+| Plan | Defined the research question, chose the datasets and revised the plan when the US employment design proved too small | [Project plan](milestones/ProjectPlan.md), [status report](milestones/StatusReport.md) |
 | Acquire | Downloaded three datasets from World Bank Data360 and checked their SHA-256 checksums | [acquire_data.py](acquire_data.py) |
 | Process | Filtered to countries, removed missing values, turned monthly prices into annual values and joined on `(iso3, year)` | [data_cleaning.py](data_cleaning.py) |
 | Analyze | Calculated median trends and lagged correlations | [analysis.py](analysis.py) |
@@ -57,6 +57,7 @@ is477-course-project/
 │   ├── quality/     # data quality report
 │   └── analysis/    # tables and figures from analysis.py
 ├── docs/            # data dictionary, integration notes, metadata
+├── milestones/      # earlier deliverables: project plan, status report, individual summaries
 └── *.py             # one script per workflow step, plus run_all.py
 ```
 
