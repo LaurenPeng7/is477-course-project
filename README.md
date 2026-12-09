@@ -1,8 +1,6 @@
-# is477-course-project
+# Food Prices, Food Production, and Agrifood Emissions Across Countries
 
-## Food Prices, Food Production, and Agrifood Emissions Across Countries
-
-## Countributors
+## Contributors
 - Lauren Peng
 - Kevin Ting
 - Vanisha Janaki
@@ -14,15 +12,17 @@ Food systems are a major source of greenhouse gas emissions. In addition, food p
 
 Our research question: How are food price inflation and changes in food production associated with changes in agrifood-system greenhouse gas emissions across countries from 2001-2021?
 
-We combined 3 datasets from World Bank Data360. The first dataset reports total greenhouse gas emissions from agrifood systems in kilotonnes of carbon dioxide. The second one is the World Bank's food production index, measuring food ouput relative to a 2014-2016 baseline. The third dataset contains monthly consumer price indices for food and all goods. All 3 identify locations with 3-letter country codes and report time periods, so they can be linked by country and year.
+We combined 3 datasets from World Bank Data360. The first dataset reports total greenhouse gas emissions from agrifood systems in kilotonnes of carbon dioxide equivalent. The second one is the World Bank's food production index, measuring food ouput relative to a 2014-2016 baseline. The third dataset contains monthly consumer price indices for food and all goods. All 3 identify locations with 3-letter country codes and report time periods, so they can be linked by country and year.
 
-Our workflow removes regional and income-group totals, drops missing observations, and coverts monthly price data into annual averages, keeping only years with all 12 months. Then, we calculate yearly inflation and join the 3 sources, keeping only the countries/years present in all of them. The final table results in 3,843 rows covering 186 countries from 2001-2021, with no missing values.
+Our workflow removes regional and income-group totals, drops missing observations, and converts monthly price data into annual averages, keeping only years with all 12 months. Then, we calculate yearly inflation and join the 3 sources, keeping only the countries/years present in all of them. The final table results in 3,843 rows covering 186 countries from 2001-2021, with no missing values.
 
-We had to make some changes over the course of the semester, since we first planned to study the US using employment in agrifood systems, but that dataset's employment data only reported the off-farm share. We replaced employment with the food production index and expanded to a global comparison, allowing for more observations and variance.
+We had to make some changes over the course of the semester, since we first planned to study the US using employment in agrifood systems, but that dataset's employment data only reported the off-farm share. We replaced employment with the food production index and expanded to a global comparison, allowing for more observations and variation.
 
-For the 178 countries with data for every year, the median food production index for countries rose about 38% between 2001-2021. During the same period, food consumer prices rose about 135% and agrifood emissions rose about 23%. This shows emissions grew slower than food production.
+For the 178 countries with data for every year, the median country's food production index rose about 38% between 2001-2021. During the same period, food consumer prices rose about 135% and agrifood emissions rose about 23%. This shows emissions grew slower than food production.
 
-The relationships year-to-year were weak, as changes in food production had a small positive association with changes in emissions in the same year, with Spearman correlation = 0.14 and Pearson = 0.05. Food price inflation showed almost no association with emissions changes, with Spearman correlation = 0.05, and Pearson close to 0. Projecting or looking 1-3 years ahead didn't reveal stronger relationships.
+Food price inflation also varied widely, as across all countries and years, the median was about 4% and the yearly median peaked at 12.4% in 2008. However, 22 country/years in eight countries exceeded 100%, with Venezuela being the most extreme. We kept these values because they reflect real economic crises, not errors. Since extremes can potentially distort averages and Pearson correlations, we also report the medians and Spearman correlations, which are less sensitive to outliers. The results describe patterns, and shouldn't be interpreted as proof of cause and effect. 
+
+The relationships year-to-year were weak, as changes in food production had a small positive association with changes in emissions in the same year, with Spearman correlation = 0.14 and Pearson = 0.05. Food price inflation showed almost no association with emissions changes, with Spearman correlation = 0.05, and Pearson close to 0. Looking 1-3 years ahead didn't reveal stronger relationships, and all correlations remained weak (below 0.08).
 
 Our results suggest short-term movements in food prices and output don't significantly inform us about short-term movements in emissions. They don't show that one causes or does not cause another, and land use, farming methods, trade, policy, and measurement differences could all matter, and our analysis does not control for them.
 
