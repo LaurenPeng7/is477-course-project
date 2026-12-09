@@ -8,6 +8,16 @@
 - Vanisha Janaki
 - Ranveer Ganna
 
+## Summary
+
+Food systems are a major source of greenhouse gas emissions. In addition, food price inflation affects what households can afford. While these two social issues seem separate, our project brings them together to question how food prices and production relate to emissions from agrifood systems across countries.
+
+Our research question: How are food price inflation and changes in food production associated with changes in agrifood-system greenhouse gas emissions across countries from 2001-2021?
+
+We combined 3 datasets from World Bank Data360. The first dataset reports total greenhouse gas emissions from agrifood systems in kilotonnes of carbon dioxide. The second one is the World Bank's food production index, measuring food ouput relative to a 2014-2016 baseline. The third dataset contains monthly consumer price indices for food and all goods. All 3 identify locations with 3-letter country codes and report time periods, so they can be linked by country and year.
+
+Our workflow removes regional and income-group totals, drops missing observations, and coverts monthly price data into annual averages, keeping only years with all 12 months. Then, we calculate yearly inflation and join the 3 sources, keeping only the countries/years present in all of them. The final table results in 3,843 rows covering 186 countries from 2001-2021, with no missing values.
+
 
 
 ## Key files
