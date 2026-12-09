@@ -89,6 +89,95 @@ All cleaning is done by [data_cleaning.py](data_cleaning.py). The raw files are 
 
 The cleaned files are [emissions_clean.csv](data/clean/emissions_clean.csv) (12,417 rows), [fpi_clean.csv](data/clean/fpi_clean.csv) (11,396 rows) and [cpi_clean.csv](data/clean/cpi_clean.csv) (5,239 rows). The combined file is [integrated.csv](data/clean/integrated.csv) (3,843 rows).
 
+## Findings
+
+For the 178 countries with data in all 21 years, we set each country's 2001 value to 100 and took the median across countries for each year.
+
+![Median country trends, 2001 to 2021](results/analysis/annual_trends.png)
+
+By 2021, the median food production index had reached 138, the median food price index 235 and median agrifood emissions 123. In other words, food production rose about 38%, food prices about 135% and emissions about 23%. Emissions grew more slowly than production. This pattern is consistent with food systems producing more per unit of emissions, but our data cannot confirm it. The production index does not cover exactly the same activities as agrifood-system emissions, and a ratio of medians is not a measure of efficiency.
+
+We then compared year-to-year changes. Using levels would mostly reflect differences in country size and long-term trends, so changes are more informative.
+
+| Predictor | Years ahead | Pearson | Spearman | Observations |
+|---|---|---|---|---|
+| Food inflation | 0 | -0.005 | 0.055 | 3,657 |
+| Food inflation | 1 | -0.005 | 0.041 | 3,657 |
+| Food inflation | 2 | -0.002 | 0.048 | 3,472 |
+| Food inflation | 3 | 0.002 | 0.077 | 3,287 |
+| Production change | 0 | 0.053 | 0.139 | 3,657 |
+| Production change | 1 | 0.037 | 0.066 | 3,472 |
+| Production change | 2 | 0.006 | 0.044 | 3,287 |
+| Production change | 3 | 0.014 | 0.060 | 3,102 |
+
+![Lagged correlations](results/analysis/lagged_correlations.png)
+
+The strongest relationship was between production change and emissions change in the same year, with a Spearman correlation of 0.139. This is still weak. It became smaller when emissions were measured one or more years later. Food inflation showed very little relationship with emissions changes at any lag.
+
+The scatter plots show that most observations cluster near small changes, with a few extreme values. Spearman correlations were generally higher than Pearson correlations, which may reflect the influence of these extremes or relationships that are not linear.
+
+![Scatter plots of annual changes](results/analysis/scatter_plots.png)
+
+Food inflation itself varied over time. The median across countries was about 4% over the whole period and peaked at 12.4% in 2008.
+
+These results are descriptive. Each country-year is treated as one observation, so small and large countries count equally, and observations from the same country are related to each other. We did not control for income, land use, trade or policy, and we did not test statistical significance. The results do not show cause and effect.
+
+Full outputs are in [results/analysis](results/analysis).
+
+## Future work
+
+The most useful next step would be to break emissions into their parts. Our emissions measure is a single total for the whole agrifood system, which includes activities on farms, changes in land use, and processes before and after farming such as transport, processing and waste. These parts respond to different forces. Production might be closely linked to farm emissions but only loosely linked to land-use change, which can swing sharply from year to year. Separating them could reveal relationships that the total hides.
+
+A second step would be to improve how we compare countries. Our analysis gives every country-year equal weight, so a small island counts as much as China or the United States. Weighting by population or total emissions would answer a different and also useful question about global totals. Grouping countries by income level or region would show whether relationships differ between economies. The regional and income labels we removed during cleaning could be turned into a separate lookup table for this purpose.
+
+Third, we could use stronger statistical methods. Simple correlations mix differences between countries with changes within a country. A panel model with country and year effects would help separate them and account for global events such as the 2008 food price rise or the COVID-19 pandemic. We could also test whether results change when extreme inflation values or very small countries are removed. This kind of sensitivity check would show how much our conclusions depend on a few observations.
+
+Fourth, adding data on population, income, agricultural land, fertilizer use and trade would let us control for other explanations. These sources often use the same three-letter country codes, so our existing linkage key could be reused. Trade data would be especially helpful, because a country can consume food whose emissions are counted elsewhere.
+
+Fifth, the analysis should be updated as new data appears. Emissions currently end in 2021, so we miss the sharp food price increases that followed. Because our workflow is scripted, adding newer data should mostly involve updating the downloads and checksums and changing the end year.
+
+We also learned several lessons about data curation. Checking that datasets can answer a question should happen early. Our first design looked reasonable, but after integration it left only 22 observations for one country. Testing the join sooner would have shown this before we had built around it. We also learned that cleaning should be written as scripts from the start. Notebooks and manually uploaded files were quick to make, but left old copies, mismatched file names and steps that others could not repeat. Finally, a file with no blank values is not necessarily complete or correct. Looking at which countries disappeared during the join, and comparing our calculated inflation with published values, told us much more about quality than counting missing cells.
+
+## Challenges
+
+The largest challenge was changing our design late in the semester. We began with a United States study of food prices, agrifood employment and emissions. The combined table had only 22 annual rows, which limited what we could learn, and the employment data reported only the off-farm share. We replaced employment with the food production index and moved to many countries. This meant rewriting the cleaning, integration and analysis code and removing outputs from the earlier version. Our project plan and interim status report describe the earlier design.
+
+The second challenge was that the datasets report time differently. Prices are monthly, while emissions and production are annual, so we averaged prices by year and kept only complete years, so that a few months would not stand in for a whole year. Inflation also needs two consecutive years, so we calculate it only when both exist.
+
+A third challenge was coverage, since the sources start and end in different years and include different places. Each one also mixes countries with regional totals. We filtered by official country codes and used an inner join. This produced a table with no missing values, but it excludes some countries and territories, which limits how widely the results apply.
+
+File size was another problem. The raw price file is over 80 MB, above our 50 MB limit for committing data. We store a copy on Box and download it with a script that checks its SHA-256 checksum.
+
+Extreme values also required judgment. Some countries experienced very high inflation, and a few had unusually high production index values. Removing them would have made the charts neater but could have removed real events. We kept them, used medians and Spearman correlations alongside other measures, and used a symmetric log scale in the scatter plots.
+
+Reproducibility took more work than expected. Earlier versions had a notebook that expected a different file name than the one in the repository, duplicate copies of cleaned data and no single way to run everything. We moved to separate scripts with relative paths, a run-all script and a list of package versions.
+
+Finally, coordinating four people was difficult. We missed our original dates for cleaning and integration because of scheduling problems, and much of the final work happened close to the deadline. Starting integration earlier and agreeing on file names and responsibilities would have made this easier.
+
+## Reproducing
+
+Requires Python 3.12 or newer (tested with 3.13) and an internet connection.
+
+1. `git clone https://github.com/LaurenPeng7/is477-course-project.git`
+2. `cd is477-course-project`
+3. `python -m venv .venv`
+4. Activate it: `source .venv/bin/activate` (Mac or Linux) or `.venv\Scripts\activate` (Windows)
+5. `pip install -r requirements.txt`
+6. `python run_all.py`
+
+This runs [acquire_data.py](acquire_data.py), [data_cleaning.py](data_cleaning.py), [quality_check.py](quality_check.py) and [analysis.py](analysis.py) in order. Column definitions are in the [data dictionary](docs/data_dictionary.md), and project metadata is in [metadata.json](metadata.json). Code is under the [MIT License](LICENSE); data terms are in [DATA_LICENSE.md](DATA_LICENSE.md).
+
+## References
+
+- FAO. 2026. Consumer Price Indices. Accessed through World Bank Data360, October 2026. https://data360.worldbank.org/en/dataset/FAO_CP. License: CC BY 4.0.
+- FAO. 2026. Emissions Totals. Accessed through World Bank Data360, October 2026. https://data360.worldbank.org/en/dataset/FAO_EMSTOT. License: CC BY 4.0.
+- World Bank. 2026. World Development Indicators: Food production index (AG.PRD.FOOD.XD). Original source: FAO. Accessed December 2026. https://data.worldbank.org/indicator/AG.PRD.FOOD.XD. License: CC BY 4.0.
+- Python Software Foundation. Python. https://www.python.org
+- The pandas development team. pandas 3.0.5. https://doi.org/10.5281/zenodo.3509134
+- Harris, C. R., et al. (2020). Array programming with NumPy. Nature, 585, 357-362. https://doi.org/10.1038/s41586-020-2649-2
+- Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. Computing in Science & Engineering, 9(3), 90-95. https://doi.org/10.1109/MCSE.2007.55
+- pycountry 26.2.16. https://pypi.org/project/pycountry/
+
 ## Key files
 
 - [`acquire_data.py`](acquire_data.py): downloads the raw datasets and verifies their SHA-256 checksums
