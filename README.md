@@ -26,6 +26,46 @@ The relationships year-to-year were weak, as changes in food production had a sm
 
 Our results suggest short-term movements in food prices and output don't significantly inform us about short-term movements in emissions. They don't show that one causes or does not cause another, and land use, farming methods, trade, policy, and measurement differences could all matter, and our analysis does not control for them.
 
+## Data lifecycle
+
+We organized the project around the USGS Science Data Lifecycle Model, which has six main stages (Plan, Acquire, Process, Analyze, Preserve, Publish/Share) and three activities that run through all of them (Describe, Manage Quality, Backup & Secure).
+
+| Stage | What we did | Where |
+|---|---|---|
+| Plan | Defined the research question, chose the datasets and revised the plan when the US employment design proved too small | [Project plan](Milestone%202_%20Project%20Plan%20IS%20477%20-%20Blue%20Guys.md), [StatusReport.md](StatusReport.md) |
+| Acquire | Downloaded three datasets from World Bank Data360 and checked their SHA-256 checksums | [acquire_data.py](acquire_data.py) |
+| Process | Filtered to countries, removed missing values, turned monthly prices into annual values and joined on `(iso3, year)` | [data_cleaning.py](data_cleaning.py) |
+| Analyze | Calculated median trends and lagged correlations | [analysis.py](analysis.py) |
+| Preserve | Committed raw and cleaned data to GitHub and archived the large price file on Box | [data/](data) |
+| Publish/Share | Released the repository as a tagged GitHub release with metadata | [docs/metadata.json](docs/metadata.json) |
+| Describe | Wrote a data dictionary, integration notes and Schema.org metadata | [docs/](docs) |
+| Manage Quality | Checked the raw files and the joined table for accuracy, completeness, timeliness and consistency | [quality_check.py](quality_check.py) |
+| Backup & Secure | Used Git version history, checksums and a second copy of the price file on Box | [acquire_data.py](acquire_data.py) |
+
+The model was useful because it is not strictly linear. Our first analysis showed that the US-only design left just 22 rows, which sent us back to the Plan and Acquire stages.
+
+## Storage and organization
+
+All data is stored as plain CSV files in a tabular model: one row per observation and one column per variable. We chose CSV because the sources publish it, every tool can read it, and Git can track changes to it. The data is small enough (under 100 MB) that a relational database was not needed. The `(iso3, year)` key does the job a primary key would do in a database, and the join enforces it with `validate="one_to_one"`.
+
+```
+is477-course-project/
+├── data/
+│   ├── raw/         # source files exactly as downloaded, never edited
+│   └── clean/       # cleaned per-source tables and the integrated table
+├── results/
+│   ├── quality/     # data quality report
+│   └── analysis/    # tables and figures from analysis.py
+├── docs/            # data dictionary, integration notes, metadata
+└── *.py             # one script per workflow step, plus run_all.py
+```
+
+Naming conventions:
+- Raw files keep the provider's dataset code as their name (for example `FAO_EMSTOT.csv`), so each file can be traced back to its source.
+- Cleaned files are named `<dataset>_clean.csv`, and the joined table is `integrated.csv`.
+- Column names are lowercase with underscores and include the unit where it helps (`ghg_afs_kt`, `food_infl_pct`).
+- Scripts are named after the step they perform (`acquire_data.py`, `data_cleaning.py`, `quality_check.py`,
+
 ## Data profile
 
 All three datasets come from World Bank Data360 as CSV files in the same layout. Each row is one observation, with a country or region code, an indicator, a time period and a value. They contain national and regional statistics, not information about individual people.
