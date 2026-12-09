@@ -1,0 +1,22 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Food Prices, Food Production, and Agrifood Emissions Across Countries",
+  "description": "Country-year data combining food prices, food production and agrifood greenhouse gas emissions for 186 countries, 2001-2021.",
+  "creator": [
+    {"@type": "Person", "name": "Lauren Peng"},
+    {"@type": "Person", "name": "Kevin Ting"},
+    {"@type": "Person", "name": "Vanisha Janaki"},
+    {"@type": "Person", "name": "Ranveer Ganna"}
+  ],
+  "url": "https://github.com/LaurenPeng7/is477-course-project",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "temporalCoverage": "2001/2021",
+  "spatialCoverage": "186 countries",
+  "keywords": ["food prices", "food production", "greenhouse gas emissions"],
+  "isBasedOn": [
+    "https://data360.worldbank.org/en/dataset/FAO_CP",
+    "https://data360.worldbank.org/en/dataset/FAO_EMSTOT",
+    "https://data.worldbank.org/indicator/AG.PRD.FOOD.XD"
+  ]
+}
