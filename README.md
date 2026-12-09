@@ -1,5 +1,15 @@
 # is477-course-project
 
+## Food Prices, Food Production, and Agrifood Emissions Across Countries
+
+## Countributors
+- Lauren Peng
+- Kevin Ting
+- Vanisha Janaki
+- Ranveer Ganna
+
+
+
 ## Key files
 
 - [`acquire_data.py`](acquire_data.py): downloads the raw datasets and verifies their SHA-256 checksums
