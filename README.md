@@ -26,6 +26,69 @@ The relationships year-to-year were weak, as changes in food production had a sm
 
 Our results suggest short-term movements in food prices and output don't significantly inform us about short-term movements in emissions. They don't show that one causes or does not cause another, and land use, farming methods, trade, policy, and measurement differences could all matter, and our analysis does not control for them.
 
+## Data profile
+
+All three datasets come from World Bank Data360 as CSV files in the same layout. Each row is one observation, with a country or region code (`REF_AREA`), an indicator, a time period and a value. They contain national and regional statistics, not information about individual people.
+
+### 1. Agrifood-system emissions (FAO)
+- File: [data/raw/FAO_EMSTOT.csv](data/raw/FAO_EMSTOT.csv)
+- Size: 12,639 rows, 37 columns, 237 areas
+- Coverage: annual, 1961 to 2021
+- Content: total greenhouse gas emissions from agrifood systems, in kilotonnes of CO2 equivalent
+- Role: the outcome in our research question
+
+### 2. Food production index (World Bank)
+- File: [data/raw/WB_WDI_AG_PRD_FOOD_XD.csv](data/raw/WB_WDI_AG_PRD_FOOD_XD.csv)
+- Size: 14,152 rows, 41 columns, 243 areas
+- Coverage: annual, 1961 to 2024
+- Content: food output relative to the 2014 to 2016 average (set to 100). The original source is FAO.
+- Role: measures changes in how much food each country produces. Because it is an index, it compares change over time, not the total size of production between countries.
+
+### 3. Consumer price indices (FAO)
+- File: `data/raw/FAO_CP.csv`, downloaded by script because it is over 50 MB
+- Size: 189,117 rows, 41 columns, 207 areas
+- Coverage: monthly, January 2000 to March 2026
+- Content: general price index, food price index (both 2015 = 100) and food price inflation
+- Role: measures food price inflation
+
+### How they connect
+All three use three-letter country codes and report a year, so we join them on country and year.
+
+### Legal and ethical considerations
+FAO databases and the World Bank food production indicator are published under the Creative Commons Attribution 4.0 license (CC BY 4.0). This allows reuse and redistribution if the source is credited. FAO also applies its own database terms of use. We credit both providers in our references and describe the changes we made. The main ethical concern is fair interpretation: countries differ in how well they can collect statistics, and our results should not be used to rank or blame individual countries.
+
+## Data quality
+
+We checked the raw files before joining them and the combined table afterward. The checks are in [quality_check.py](quality_check.py).
+
+### Accuracy
+These are published statistics, so we cannot compare them with the real world directly. Instead we checked whether values behave as their definitions say they should. The price indices use 2015 as the base year, so each country's 2015 average should be close to 100. The median was 100.0, but some countries differed, with food values from 91.7 to 109.7. We also calculated food inflation ourselves from the price index and compared it with the inflation rate FAO publishes. Across all 3,843 rows, the median difference was 0.014 percentage points, and 98.5% were within one point. This suggests our monthly-to-annual conversion worked. Emissions and production values had no negative numbers. We found extreme values: 22 country-years with food inflation above 100% and 6 with a production index above 200. We kept them because we had no evidence they were errors, but they can strongly affect averages and Pearson correlations.
+
+### Completeness
+The emissions and production files had no missing values in the rows provided. The price file had 81 missing values. However, a file with no blank values can still be incomplete, because a country or year may have no row at all. In the combined table, 79.4% of emissions rows, 94.6% of production rows and 90.6% of annual price rows found a match between 2001 and 2021. Many unmatched places are small territories without a production index or price data. Countries such as Cuba, Eritrea and North Korea are also missing. The final table has no blank values, and 178 of its 186 countries appear in all 21 years. Our results therefore represent countries with available data, not the whole world.
+
+### Timeliness
+The sources end at different times: emissions in 2021, the production index in 2024 and prices in March 2026. Emissions therefore limit our analysis to 2021. Our results include the first part of the COVID-19 period but not the food price increases of 2022. The price index begins in 2000, and inflation needs a previous year, so our combined data begins in 2001. The data is suitable for studying long-term patterns but not current conditions.
+
+### Consistency
+The three files share the same column layout and country codes, which made integration feasible. They differ in frequency (monthly or annual), units (kilotonnes or index) and index base years (2015 or 2014 to 2016). The files also mix countries with regional and income-group totals, which would count some countries twice. We found no duplicate rows for the same area, indicator and period. After joining, each country and year appears exactly once, and the code stops with an error if a source has duplicates. Country names are taken from one file, so spelling differences cannot break the join.
+
+## Data cleaning
+
+All cleaning is done by [data_cleaning.py](data_cleaning.py). The raw files are not edited.
+
+| Problem found | What we did |
+|---|---|
+| Regional and income-group totals mixed with countries | Kept only current ISO 3166-1 country codes. This also removes former entities such as the Netherlands Antilles and Serbia and Montenegro. |
+| Missing values in the price data | Removed rows marked as missing |
+| Many columns not needed for analysis | Kept country code, name, indicator, period and value |
+| Prices are monthly but other data is annual | Averaged each year's months |
+| Some years have fewer than 12 months | Removed incomplete years |
+| Inflation needs the previous year | Calculated it only when the previous year exists |
+| Sources cover different years and countries | Kept only matching country-years from 2000 to 2021 |
+
+The cleaned files are [emissions_clean.csv](data/clean/emissions_clean.csv) (12,417 rows), [fpi_clean.csv](data/clean/fpi_clean.csv) (11,396 rows) and [cpi_clean.csv](data/clean/cpi_clean.csv) (5,239 rows). The combined file is [integrated.csv](data/clean/integrated.csv) (3,843 rows).
+
 ## Key files
 
 - [`acquire_data.py`](acquire_data.py): downloads the raw datasets and verifies their SHA-256 checksums
