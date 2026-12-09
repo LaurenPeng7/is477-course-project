@@ -165,7 +165,7 @@ Requires Python 3.12 or newer (tested with 3.13) and an internet connection.
 5. `pip install -r requirements.txt`
 6. `python run_all.py`
 
-This runs [acquire_data.py](acquire_data.py), [data_cleaning.py](data_cleaning.py), [quality_check.py](quality_check.py) and [analysis.py](analysis.py) in order. Column definitions are in the [data dictionary](docs/data_dictionary.md), and project metadata is in [metadata.json](metadata.json). Code is under the [MIT License](LICENSE); data terms are in [DATA_LICENSE.md](DATA_LICENSE.md).
+This runs [acquire_data.py](acquire_data.py), [data_cleaning.py](data_cleaning.py), [quality_check.py](quality_check.py) and [analysis.py](analysis.py) in order. Column definitions are in the [data dictionary](docs/data_dictionary.md), and project metadata is in [docs/metadata.json](docs/metadata.json). Code is under the [MIT License](LICENSE); data terms are in [DATA_LICENSE.md](DATA_LICENSE.md).
 
 ## References
 
