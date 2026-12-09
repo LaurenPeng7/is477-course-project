@@ -28,9 +28,9 @@ Our results suggest short-term movements in food prices and output don't signifi
 
 ## Data profile
 
-All three datasets come from World Bank Data360 as CSV files in the same layout. Each row is one observation, with a country or region code (`REF_AREA`), an indicator, a time period and a value. They contain national and regional statistics, not information about individual people.
+All three datasets come from World Bank Data360 as CSV files in the same layout. Each row is one observation, with a country or region code, an indicator, a time period and a value. They contain national and regional statistics, not information about individual people.
 
-### 1. Agrifood-system emissions (FAO)
+### 1. Agrifood-system emissions (from FAO)
 - File: [data/raw/FAO_EMSTOT.csv](data/raw/FAO_EMSTOT.csv)
 - Size: 12,639 rows, 37 columns, 237 areas
 - Coverage: annual, 1961 to 2021
@@ -44,25 +44,25 @@ All three datasets come from World Bank Data360 as CSV files in the same layout.
 - Content: food output relative to the 2014 to 2016 average (set to 100). The original source is FAO.
 - Role: measures changes in how much food each country produces. Because it is an index, it compares change over time, not the total size of production between countries.
 
-### 3. Consumer price indices (FAO)
+### 3. Consumer price indices (from FAO)
 - File: `data/raw/FAO_CP.csv`, downloaded by script because it is over 50 MB
 - Size: 189,117 rows, 41 columns, 207 areas
 - Coverage: monthly, January 2000 to March 2026
 - Content: general price index, food price index (both 2015 = 100) and food price inflation
 - Role: measures food price inflation
 
-### How they connect
-All three use three-letter country codes and report a year, so we join them on country and year.
+### Connection
+All three use 3-letter country codes and report a year, so we join them on country and year.
 
 ### Legal and ethical considerations
-FAO databases and the World Bank food production indicator are published under the Creative Commons Attribution 4.0 license (CC BY 4.0). This allows reuse and redistribution if the source is credited. FAO also applies its own database terms of use. We credit both providers in our references and describe the changes we made. The main ethical concern is fair interpretation: countries differ in how well they can collect statistics, and our results should not be used to rank or blame individual countries.
+FAO databases and the World Bank food production indicator are published under the Creative Commons Attribution 4.0 license. This allows reuse and redistribution if the source is credited. FAO also applies its own database terms of use. We credit both providers in our references and describe the changes we made. The main ethical concern is fair interpretation: different countries have different capabilities in how well they can collect statistics, and our results should not be used to rank or blame individual countries.
 
 ## Data quality
 
 We checked the raw files before joining them and the combined table afterward. The checks are in [quality_check.py](quality_check.py).
 
 ### Accuracy
-These are published statistics, so we cannot compare them with the real world directly. Instead we checked whether values behave as their definitions say they should. The price indices use 2015 as the base year, so each country's 2015 average should be close to 100. The median was 100.0, but some countries differed, with food values from 91.7 to 109.7. We also calculated food inflation ourselves from the price index and compared it with the inflation rate FAO publishes. Across all 3,843 rows, the median difference was 0.014 percentage points, and 98.5% were within one point. This suggests our monthly-to-annual conversion worked. Emissions and production values had no negative numbers. We found extreme values: 22 country-years with food inflation above 100% and 6 with a production index above 200. We kept them because we had no evidence they were errors, but they can strongly affect averages and Pearson correlations.
+These are published statistics, so we cannot compare them with the real world directly. Instead we checked whether values behave as their definitions say they should. The price indices use 2015 as the base year, so each country's 2015 average should be close to 100. The median was 100.0, but some countries differed, with food values from 91.7 to 109.7. We also calculated food inflation ourselves from the price index and compared it with the inflation rate FAO publishes. Across all 3,843 rows, the median difference was 0.014 percentage points, and 98.5% were within one point. This suggests our monthly-to-annual conversion worked. Emissions and production values had no negative numbers. We found extreme values, with 22 country-years with food inflation above 100% and 6 with a production index above 200. We kept them because we had no evidence they were errors, but they can strongly affect averages and Pearson correlations.
 
 ### Completeness
 The emissions and production files had no missing values in the rows provided. The price file had 81 missing values. However, a file with no blank values can still be incomplete, because a country or year may have no row at all. In the combined table, 79.4% of emissions rows, 94.6% of production rows and 90.6% of annual price rows found a match between 2001 and 2021. Many unmatched places are small territories without a production index or price data. Countries such as Cuba, Eritrea and North Korea are also missing. The final table has no blank values, and 178 of its 186 countries appear in all 21 years. Our results therefore represent countries with available data, not the whole world.
