@@ -1,10 +1,13 @@
 from pathlib import Path
 
 import pandas as pd
+import pycountry
 
 OUT = Path("results/quality")
 OUT.mkdir(parents=True, exist_ok=True)
 rows = []
+COUNTRY_CODES = {c.alpha_3 for c in pycountry.countries}
+names = {}
 
 
 def add(dataset, check, result):
@@ -21,6 +24,15 @@ for name in ["FAO_CP", "FAO_EMSTOT", "WB_WDI_AG_PRD_FOOD_XD"]:
     add(name, "duplicate_keys", df.duplicated(["REF_AREA", "INDICATOR", "TIME_PERIOD"]).sum())
     add(name, "first_period", df["TIME_PERIOD"].min())
     add(name, "last_period", df["TIME_PERIOD"].max())
+    add(name, "frequency", ";".join(sorted(df["FREQ"].unique())))
+    add(name, "units", ";".join(sorted(df["UNIT_MEASURE"].unique())))
+    add(name, "non_country_areas", len(set(df["REF_AREA"]) - COUNTRY_CODES))
+    names[name] = df.drop_duplicates("REF_AREA").set_index("REF_AREA")["REF_AREA_LABEL"]
+
+# Countries whose name is spelled differently across sources (why we join on codes)
+labels = pd.concat(names, axis=1).dropna()
+labels = labels[labels.index.isin(COUNTRY_CODES)]
+add("all_sources", "countries_with_name_differences", (labels.nunique(axis=1) > 1).sum())
 
 data = pd.read_csv("data/clean/integrated.csv")
 add("integrated", "rows", len(data))

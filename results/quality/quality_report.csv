@@ -6,6 +6,9 @@ FAO_CP,negative_values,7721
 FAO_CP,duplicate_keys,0
 FAO_CP,first_period,2000-01
 FAO_CP,last_period,2026-03
+FAO_CP,frequency,M
+FAO_CP,units,IX;PT
+FAO_CP,non_country_areas,1
 FAO_EMSTOT,rows,12639
 FAO_EMSTOT,areas,237
 FAO_EMSTOT,missing_values,0
@@ -13,6 +16,9 @@ FAO_EMSTOT,negative_values,0
 FAO_EMSTOT,duplicate_keys,0
 FAO_EMSTOT,first_period,1961
 FAO_EMSTOT,last_period,2021
+FAO_EMSTOT,frequency,A
+FAO_EMSTOT,units,KT
+FAO_EMSTOT,non_country_areas,5
 WB_WDI_AG_PRD_FOOD_XD,rows,14152
 WB_WDI_AG_PRD_FOOD_XD,areas,243
 WB_WDI_AG_PRD_FOOD_XD,missing_values,0
@@ -20,6 +26,10 @@ WB_WDI_AG_PRD_FOOD_XD,negative_values,0
 WB_WDI_AG_PRD_FOOD_XD,duplicate_keys,0
 WB_WDI_AG_PRD_FOOD_XD,first_period,1961
 WB_WDI_AG_PRD_FOOD_XD,last_period,2024
+WB_WDI_AG_PRD_FOOD_XD,frequency,A
+WB_WDI_AG_PRD_FOOD_XD,units,IX
+WB_WDI_AG_PRD_FOOD_XD,non_country_areas,48
+all_sources,countries_with_name_differences,5
 integrated,rows,3843
 integrated,countries,186
 integrated,missing_values,0

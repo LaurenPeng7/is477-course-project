@@ -1,14 +1,21 @@
 # Food Prices, Food Production, and Agrifood Emissions Across Countries
 
 ## Contributors
-- Lauren Peng:  Project & Team Coordination (Coordinate role division, track deadlines, lead development and organization of all project requirements, ensure equal contributions for each member, confirm all requirements are met, submit project)
 
-- Kevin Ting:  Data Integration & Cleansing (Inspect datasets, identify shared key variables/attributes across the three datasets, develop a plan for cleaning, standardizing, and merging the datasets)
+Each member had a planned role. Because the project changed design partway through, the work each person did in the final repository is listed under their role. Work on the earlier United States design is kept in the [status-report release](https://github.com/LaurenPeng7/is477-course-project/releases/tag/status-report).
 
-- Vanisha Janaki:  Data Acquisition & Documentation (Locate and download datasets, verify sources, inspect structure and quality, relate datasets to each other, document variables and limitations of datasets)
-
-- Ranveer Ganna:  Exploratory Data Analysis & Research (Refine research question to ensure it is answerable by the datasets, investigate trends and potential relationships between datasets, identify appropriate analytical methods to document in project plan)
-
+- **Lauren Peng**: Project & Team Coordination (coordinate role division, track deadlines, lead development and organization of all project requirements, ensure equal contributions for each member, confirm all requirements are met, submit project)
+  - Final repository: analysis script [analysis.py](analysis.py) and its outputs in [results/analysis](results/analysis); [DATA_LICENSE.md](DATA_LICENSE.md); Data lifecycle and Storage and organization sections; project plan and repository setup
+  - Earlier design: first cleaning scripts for the employment, emissions and price data
+- **Kevin Ting**: Data Integration & Cleansing (inspect datasets, identify shared key variables/attributes across the three datasets, develop a plan for cleaning, standardizing, and merging the datasets)
+  - Final repository: switch to the global three-dataset design; cleaning and integration script [data_cleaning.py](data_cleaning.py); integration documentation [docs/integration.md](docs/integration.md) and match report; data folder layout and Box archive of the price file
+  - Earlier design: cleaning script for the consumer price data
+- **Vanisha Janaki**: Data Acquisition & Documentation (locate and download datasets, verify sources, inspect structure and quality, relate datasets to each other, document variables and limitations of datasets)
+  - Final repository: quality assessment [quality_check.py](quality_check.py); workflow [run_all.py](run_all.py) and [requirements.txt](requirements.txt); [data dictionary](docs/data_dictionary.md), [metadata](docs/metadata.json) and [LICENSE](LICENSE); most of the written report in this README
+  - Earlier design: sourcing the original datasets; employment cleaning notebook
+- **Ranveer Ganna**: Exploratory Data Analysis & Research (refine research question to ensure it is answerable by the datasets, investigate trends and potential relationships between datasets, identify appropriate analytical methods to document in project plan)
+  - Final repository: acquisition script [acquire_data.py](acquire_data.py) with SHA-256 verification
+  - Earlier design: first integration and exploratory analysis scripts; lead author of the [interim status report](previous_parts/StatusReport.md)
 
 ## Summary
 
@@ -104,19 +111,37 @@ FAO databases and the World Bank food production indicator are published under t
 
 ## Data quality
 
-We checked the raw files before joining them and the combined table afterward. The checks are in [quality_check.py](quality_check.py).
+We assessed quality twice: on the raw files before integration, and on the integrated table afterward. Both assessments cover accuracy, completeness, timeliness and consistency. The checks are run by [quality_check.py](quality_check.py), which writes [results/quality/quality_report.csv](results/quality/quality_report.csv). Join match rates are written by [data_cleaning.py](data_cleaning.py) to [data/clean/integration_report.csv](data/clean/integration_report.csv).
 
-### Accuracy
-These are published statistics, so we cannot compare them with the real world directly. Instead we checked whether values behave as their definitions say they should. The price indices use 2015 as the base year, so each country's 2015 average should be close to 100. The median was 100.0, but some countries differed, with food values from 91.7 to 109.7. We also calculated food inflation ourselves from the price index and compared it with the inflation rate FAO publishes. Across all 3,843 rows, the median difference was 0.014 percentage points, and 98.5% were within one point. This suggests our monthly-to-annual conversion worked. Emissions and production values had no negative numbers. We found extreme values, with 22 country-years with food inflation above 100% and 6 with a production index above 200. We kept them because we had no evidence they were errors, but they can strongly affect averages and Pearson correlations.
+### Before integration
 
-### Completeness
-The emissions and production files had no missing values in the rows provided. The price file had 81 missing values. However, a file with no blank values can still be incomplete, because a country or year may have no row at all. In the combined table, 79.4% of emissions rows, 94.6% of production rows and 90.6% of annual price rows found a match between 2001 and 2021. Many unmatched places are small territories without a production index or price data. Countries such as Cuba, Eritrea and North Korea are also missing. The final table has no blank values, and 178 of its 186 countries appear in all 21 years. Our results therefore represent countries with available data, not the whole world.
+**Accuracy.** These are official statistics published by FAO and the World Bank, so we could not compare them with the real world directly. Instead we checked whether values were plausible for their definitions. Emissions and production values had no negative numbers. The price file had 7,721 negative values, but all of them were in the food price inflation indicator, where a negative value means prices fell. That is valid, so we did not treat them as errors. No file had duplicate rows for the same area, indicator and period.
 
-### Timeliness
-The sources end at different times: emissions in 2021, the production index in 2024 and prices in March 2026. Emissions therefore limit our analysis to 2021. Our results include the first part of the COVID-19 period but not the food price increases of 2022. The price index begins in 2000, and inflation needs a previous year, so our combined data begins in 2001. The data is suitable for studying long-term patterns but not current conditions.
+**Completeness.** The emissions and production files had no missing values in the rows provided. The price file had 81 values flagged as missing (`OBS_STATUS = "O"`). Missing rows matter more than blank cells: a country or year with no row at all is invisible in a missing-value count. The files cover 237 (emissions), 243 (production) and 207 (prices) areas, so we expected some places to drop out when joining.
 
-### Consistency
-The three files share the same column layout and country codes, which made integration feasible. They differ in frequency (monthly or annual), units (kilotonnes or index) and index base years (2015 or 2014 to 2016). The files also mix countries with regional and income-group totals, which would count some countries twice. We found no duplicate rows for the same area, indicator and period. After joining, each country and year appears exactly once, and the code stops with an error if a source has duplicates. Country names are taken from one file, so spelling differences cannot break the join.
+**Timeliness.** The sources cover different periods: emissions 1961 to 2021, the production index 1961 to 2024, and prices January 2000 to March 2026. The overlap is 2000 to 2021, so emissions set the end year and prices set the start year.
+
+**Consistency.** All three files use the same column layout and ISO 3166-1 alpha-3 country codes. They differ in frequency (prices are monthly, the others annual), units (kilotonnes, index values and percentages) and index base years (2015 for prices, 2014 to 2016 for production). Each file also mixes countries with areas that are not countries: 48 regional and income-group totals in the production file, 5 in the emissions file (including World and former countries such as Serbia and Montenegro), and 1 in the price file (the Netherlands Antilles). Joining these would double-count countries. Finally, 5 countries are spelled differently across sources, such as "Viet Nam" and "Vietnam", or "Turkiye" and "Türkiye", so a join on country names would fail for them.
+
+**Why integration is feasible.** All three sources share a country code and a year, overlap for 22 years, and each adds a different variable. The differences we found can each be fixed by a cleaning step: averaging monthly prices into years, filtering to country codes, and joining on codes instead of names (see [Data cleaning](#data-cleaning)).
+
+### After integration
+
+**Accuracy.** The price indices use 2015 as their base year, so each country's 2015 average should be close to 100. The median was 100.0, with food values from 91.7 to 109.7. We also compared the food inflation we calculated after cleaning and joining with the inflation rate FAO publishes separately. Across all 3,843 rows the median difference was 0.014 percentage points, and 98.5% of rows were within one point. We found 22 country-years with food inflation above 100% and 6 with a production index above 200. These match known crises, such as hyperinflation in Venezuela and Zimbabwe, so we kept them, but they can strongly affect averages and Pearson correlations.
+
+**Completeness.** The integrated table has 3,843 rows for 186 countries and no missing values. Within 2001 to 2021, 79.4% of emissions rows, 94.6% of production rows and 90.6% of annual price rows found a match. Most unmatched places are small territories, such as Aruba, Bermuda and Greenland, which have no production index. Cuba, Eritrea and North Korea have no price data. 178 of the 186 countries appear in all 21 years. Our results therefore describe countries with available data, not the whole world.
+
+**Timeliness.** Every year from 2001 to 2021 is present, with 181 to 185 countries per year. The data starts in 2001 because inflation needs a previous year. It includes the first year of the COVID-19 pandemic but not the food price increases of 2022, so it suits long-term patterns, not current conditions.
+
+**Consistency.** Each country and year appears exactly once. The join uses `validate="one_to_one"`, so the code stops with an error if any source contains a duplicate key. Country names come from one source only, so spelling differences cannot create duplicates. Every column has one unit, documented in the [data dictionary](docs/data_dictionary.md).
+
+### Evidence that integration succeeded
+
+- **Every row is complete.** Each of the 3,843 rows has a value from all three sources, with no blanks.
+- **The key is unique.** There are no duplicate country-years, and the code enforces this.
+- **An independent check agrees.** Our inflation, calculated from the joined price index, matches FAO's published inflation for 98.5% of rows. If the join had misaligned countries or years, these would disagree.
+- **Losses are explained.** The rows that did not match belong to places missing from at least one source, not to failed matches. Because we joined on codes, the 5 countries with different spellings were matched correctly.
+- **Coverage is stable.** Between 181 and 185 countries appear in every year, so no year was lost or duplicated.
 
 ## Data cleaning
 
@@ -126,6 +151,7 @@ All cleaning is done by [data_cleaning.py](data_cleaning.py). The raw files are 
 |---|---|
 | Regional and income-group totals mixed with countries | Kept only current ISO 3166-1 country codes. This also removes former entities such as the Netherlands Antilles and Serbia and Montenegro. |
 | Missing values in the price data | Removed rows marked as missing |
+| Country names spelled differently across sources | Joined on country codes and took names from the emissions file only |
 | Many columns not needed for analysis | Kept country code, name, indicator, period and value |
 | Prices are monthly but other data is annual | Averaged each year's months |
 | Some years have fewer than 12 months | Removed incomplete years |
@@ -141,6 +167,8 @@ For the 178 countries with data in all 21 years, we set each country's 2001 valu
 ![Median country trends, 2001 to 2021](results/analysis/annual_trends.png)
 
 By 2021, the median food production index had reached 138, the median food price index 235 and median agrifood emissions 123. In other words, food production rose about 38%, food prices about 135% and emissions about 23%. Emissions grew more slowly than production. This pattern is consistent with food systems producing more per unit of emissions, but our data cannot confirm it. The production index does not cover exactly the same activities as agrifood-system emissions, and a ratio of medians is not a measure of efficiency.
+
+The three lines moved differently over time ([annual_trends.csv](results/analysis/annual_trends.csv)). Production rose in almost every year, by about 2% a year, until 2020, when the median index reached 140.8, then dipped slightly to 138.4 in 2021. Food prices also rose every year, but their sharpest one-year jump came in 2008, when the median index went from 128.1 to 145.4 during the global food price crisis. Emissions rose more slowly, with their largest jump in 2011 (from 110.0 to 114.6). They then stayed nearly flat until 2017 (117.4), before rising again to 122.7 in 2021. Across all country-years, the median annual change was 1.9% for production and 1.0% for emissions ([year_over_year.csv](results/analysis/year_over_year.csv)).
 
 We then compared year-to-year changes. Using levels would mostly reflect differences in country size and long-term trends, so changes are more informative.
 
@@ -163,7 +191,11 @@ The scatter plots show that most observations cluster near small changes, with a
 
 ![Scatter plots of annual changes](results/analysis/scatter_plots.png)
 
-Food inflation itself varied over time. The median across countries was about 4% over the whole period and peaked at 12.4% in 2008.
+Food inflation itself varied over time. The median across countries was about 4% over the whole period and peaked at 12.4% in 2008. Extreme values make averages misleading here: the mean food inflation across all country-years was 32.6%, eight times the median, because Venezuela's food inflation reached about 75,000% in one year. This is why we report medians and Spearman correlations.
+
+Pooled correlations across all five variables were also weak ([correlation_matrix.csv](results/analysis/correlation_matrix.csv)). Every pair of variables had a Pearson correlation between -0.05 and 0.09. For example, the correlation between a country's production index and its emissions level was -0.05. This is expected: emissions levels mostly reflect country size, while the production index only measures change relative to each country's own 2014 to 2016 average.
+
+![Correlation heatmap](results/analysis/correlation_heatmap.png)
 
 These results are descriptive. Each country-year is treated as one observation, so small and large countries count equally, and observations from the same country are related to each other. We did not control for income, land use, trade or policy, and we did not test statistical significance. The results do not show cause and effect.
 
@@ -181,6 +213,8 @@ Fourth, adding data on population, income, agricultural land, fertilizer use and
 
 Fifth, the analysis should be updated as new data appears. Emissions currently end in 2021, so we miss the sharp food price increases that followed. Because our workflow is scripted, adding newer data should mostly involve updating the downloads and checksums and changing the end year.
 
+Finally, the workflow itself could be made more robust. A Snakemake workflow would rerun only the steps whose inputs changed, instead of the whole pipeline. Automated tests, run on every push with GitHub Actions, could check that the downloads still match their checksums, that the join key stays unique and that the integrated table has no missing values, so a teammate's change could not quietly break the data. We could also deposit the integrated dataset in a repository such as Zenodo, which would give it a permanent DOI and make it easier to cite and find, in line with the FAIR principles.
+
 We also learned several lessons about data curation. Checking that datasets can answer a question should happen early. Our first design looked reasonable, but after integration it left only 22 observations for one country. Testing the join sooner would have shown this before we had built around it. We also learned that cleaning should be written as scripts from the start. Notebooks and manually uploaded files were quick to make, but left old copies, mismatched file names and steps that others could not repeat. Finally, a file with no blank values is not necessarily complete or correct. Looking at which countries disappeared during the join, and comparing our calculated inflation with published values, told us much more about quality than counting missing cells.
 
 ## Challenges
@@ -196,6 +230,10 @@ File size was another problem. The raw price file is over 80 MB, above our 50 MB
 Extreme values also required judgment. Some countries experienced very high inflation, and a few had unusually high production index values. Removing them would have made the charts neater but could have removed real events. We kept them, used medians and Spearman correlations alongside other measures, and used a symmetric log scale in the scatter plots.
 
 Reproducibility took more work than expected. Earlier versions had a notebook that expected a different file name than the one in the repository, duplicate copies of cleaned data and no single way to run everything. We moved to separate scripts with relative paths, a run-all script and a list of package versions.
+
+Sharing the large price file took more than one attempt. The 83 MB file was first committed directly to the repository before we noticed it was above the 50 MB limit, so we removed it from tracking and archived it on Box. The first Box links we tried opened a Box web page rather than the file itself, so a script downloading them received HTML instead of CSV data. Because our acquisition script checks each download's SHA-256 checksum, this failed loudly instead of passing bad data into the cleaning step. We switched to a direct download link and confirmed that it works without signing in to Box.
+
+Working in parallel also created conflicts. Two of us wrote separate acquisition scripts for the same data at the same time, and several people edited the README at once. We resolved this by keeping one version of each file and pulling the latest changes before starting new work. Reorganizing the repository broke links: moving the earlier milestone files to [previous_parts](previous_parts), and deleting the scripts from the earlier design, left links in the status report pointing to files that no longer existed. We repointed those links to the status-report release, where the files are preserved. Package versions also differed between our computers, so we pinned versions in [requirements.txt](requirements.txt) and recorded the full environment in [requirements-freeze.txt](requirements-freeze.txt).
 
 Finally, coordinating four people was difficult. We missed our original dates for cleaning and integration because of scheduling problems, and much of the final work happened close to the deadline. Starting integration earlier and agreeing on file names and responsibilities would have made this easier.
 
