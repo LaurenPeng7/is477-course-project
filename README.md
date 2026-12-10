@@ -5,17 +5,9 @@
 Each member had a planned role. Because the project changed design partway through, the work each person did in the final repository is listed under their role. Work on the earlier United States design is kept in the [status-report release](https://github.com/LaurenPeng7/is477-course-project/releases/tag/status-report).
 
 - **Lauren Peng**: Project & Team Coordination (coordinate role division, track deadlines, lead development and organization of all project requirements, ensure equal contributions for each member, confirm all requirements are met, submit project)
-  - Final repository: analysis script [analysis.py](analysis.py) and its outputs in [results/analysis](results/analysis); [DATA_LICENSE.md](DATA_LICENSE.md); Data lifecycle and Storage and organization sections; project plan and repository setup
-  - Earlier design: first cleaning scripts for the employment, emissions and price data
-- **Kevin Ting**: Data Integration & Cleansing (inspect datasets, identify shared key variables/attributes across the three datasets, develop a plan for cleaning, standardizing, and merging the datasets)
-  - Final repository: switch to the global three-dataset design; cleaning and integration script [data_cleaning.py](data_cleaning.py); integration documentation [docs/integration.md](docs/integration.md) and match report; data folder layout and Box archive of the price file
-  - Earlier design: cleaning script for the consumer price data
+- **Kevin Ting**: Data Integration & Cleansing (inspect datasets, identify shared key variables/attributes across the three datasets, develop a plan for cleaning, standardizing, and merging the datasets, submit project)
 - **Vanisha Janaki**: Data Acquisition & Documentation (locate and download datasets, verify sources, inspect structure and quality, relate datasets to each other, document variables and limitations of datasets)
-  - Final repository: quality assessment [quality_check.py](quality_check.py); workflow [run_all.py](run_all.py) and [requirements.txt](requirements.txt); [data dictionary](docs/data_dictionary.md), [metadata](docs/metadata.json) and [LICENSE](LICENSE); most of the written report in this README
-  - Earlier design: sourcing the original datasets; employment cleaning notebook
 - **Ranveer Ganna**: Exploratory Data Analysis & Research (refine research question to ensure it is answerable by the datasets, investigate trends and potential relationships between datasets, identify appropriate analytical methods to document in project plan)
-  - Final repository: acquisition script [acquire_data.py](acquire_data.py) with SHA-256 verification
-  - Earlier design: first integration and exploratory analysis scripts; lead author of the [interim status report](previous_parts/StatusReport.md)
 
 ## Summary
 
@@ -259,11 +251,11 @@ error if any file is missing or fails its checksum.
 
 | File | Size | Source | SHA-256 |
 |---|---|---|---|
-| `FAO_CP.csv` | 83 MB | [World Bank Data360](https://data360files.worldbank.org/data360-data/data/FAO_CP/FAO_CP.csv); archived copy on [Box](https://uofi.box.com/s/rggh647a57c08sz0mu2syjgg3qnx497p) | `13f5880792dedec9fefa9ed89be3f5db37df0f5526ea35da5d91ad5f8ffcc13e` |
+| `FAO_CP.csv` | 83 MB | [World Bank Data360](https://data360files.worldbank.org/data360-data/data/FAO_CP/FAO_CP.csv); archived copy in our [Box folder](https://uofi.box.com/s/qqrdcsq3ye8mvfnzwwbvf2sihwbta6f5) ([direct file link](https://uofi.box.com/s/rggh647a57c08sz0mu2syjgg3qnx497p)) | `13f5880792dedec9fefa9ed89be3f5db37df0f5526ea35da5d91ad5f8ffcc13e` |
 | `FAO_EMSTOT.csv` | 4.8 MB | [World Bank Data360](https://data360files.worldbank.org/data360-data/data/FAO_EMSTOT/FAO_EMSTOT.csv); also committed in this repository | `d0a4210bc616e7b4ed4c15a869784657c3f72d668de9004569d3d15c4e657fed` |
 | `WB_WDI_AG_PRD_FOOD_XD.csv` | 5.2 MB | [World Bank Data360](https://data360files.worldbank.org/data360-data/data/WB_WDI/WB_WDI_AG_PRD_FOOD_XD.csv); also committed in this repository | `6dee1e330cb52c9b7ea758dfbfba06e24afc96799af0061450a7635ecbeaf1ea` |
 
-`FAO_CP.csv` is larger than 50 MB, so it is not committed. If Data360 has
+`FAO_CP.csv` is larger than 50 MB, so it is not committed. To download it manually, open the [Box folder](https://uofi.box.com/s/qqrdcsq3ye8mvfnzwwbvf2sihwbta6f5) and save `FAO_CP.csv` to `data/raw/FAO_CP.csv`. If Data360 has
 updated the file since our snapshot, its checksum will no longer match, and the
 script falls back to the archived copy on Box.
 
