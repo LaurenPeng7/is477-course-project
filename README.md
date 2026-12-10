@@ -1,10 +1,14 @@
 # Food Prices, Food Production, and Agrifood Emissions Across Countries
 
 ## Contributors
-- Lauren Peng
-- Kevin Ting
-- Vanisha Janaki
-- Ranveer Ganna
+- Lauren Peng:  Project & Team Coordination (Coordinate role division, track deadlines, lead development and organization of all project requirements, ensure equal contributions for each member, confirm all requirements are met, submit project)
+
+- Kevin Ting:  Data Integration & Cleansing (Inspect datasets, identify shared key variables/attributes across the three datasets, develop a plan for cleaning, standardizing, and merging the datasets)
+
+- Vanisha Janaki:  Data Acquisition & Documentation (Locate and download datasets, verify sources, inspect structure and quality, relate datasets to each other, document variables and limitations of datasets)
+
+- Ranveer Ganna:  Exploratory Data Analysis & Research (Refine research question to ensure it is answerable by the datasets, investigate trends and potential relationships between datasets, identify appropriate analytical methods to document in project plan)
+
 
 ## Summary
 
