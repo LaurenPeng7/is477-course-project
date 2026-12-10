@@ -36,7 +36,7 @@ We organized the project around the USGS Science Data Lifecycle Model, which has
 
 | Stage | What we did | Where |
 |---|---|---|
-| Plan | Defined the research question, chose the datasets and revised the plan when the US employment design proved too small | [Project plan](milestones/ProjectPlan.md), [status report](milestones/StatusReport.md) |
+| Plan | Defined the research question, chose the datasets and revised the plan when the US employment design proved too small | [Project plan](previous_parts/ProjectPlan.md), [status report](previous_parts/StatusReport.md) |
 | Acquire | Downloaded three datasets from World Bank Data360 and checked their SHA-256 checksums | [acquire_data.py](acquire_data.py) |
 | Process | Filtered to countries, removed missing values, turned monthly prices into annual values and joined on `(iso3, year)` | [data_cleaning.py](data_cleaning.py) |
 | Analyze | Calculated median trends and lagged correlations | [analysis.py](analysis.py) |
@@ -61,7 +61,7 @@ is477-course-project/
 │   ├── quality/     # data quality report
 │   └── analysis/    # tables and figures from analysis.py
 ├── docs/            # data dictionary, integration notes, metadata
-├── milestones/      # earlier deliverables: project plan, status report, individual summaries
+├── previous_parts/  # earlier deliverables: project plan, status report, individual summaries
 └── *.py             # one script per workflow step, plus run_all.py
 ```
 
@@ -207,7 +207,7 @@ Requires Python 3.12 or newer (tested with 3.13) and an internet connection.
 2. `cd is477-course-project`
 3. `python -m venv .venv`
 4. Activate it: `source .venv/bin/activate` (Mac or Linux) or `.venv\Scripts\activate` (Windows)
-5. `pip install -r requirements.txt`
+5. `pip install -r requirements.txt`. To get the exact package versions we tested with, including every dependency, use `pip install -r requirements-freeze.txt` instead.
 6. `python run_all.py`
 
 This runs [acquire_data.py](acquire_data.py), [data_cleaning.py](data_cleaning.py), [quality_check.py](quality_check.py) and [analysis.py](analysis.py) in order. Column definitions are in the [data dictionary](docs/data_dictionary.md), and project metadata is in [docs/metadata.json](docs/metadata.json). Code is under the [MIT License](LICENSE); data terms are in [DATA_LICENSE.md](DATA_LICENSE.md).
@@ -245,6 +245,8 @@ script falls back to the archived copy on Box.
 | [docs/integration.md](docs/integration.md) | Linkage key, harmonization steps, join procedure and match rates |
 | [docs/data_dictionary.md](docs/data_dictionary.md) | Column definitions for the integrated table |
 | [docs/metadata.json](docs/metadata.json) | Schema.org metadata |
+| [requirements.txt](requirements.txt) | Packages the scripts use directly |
+| [requirements-freeze.txt](requirements-freeze.txt) | `pip freeze` record of every installed package and version |
 | [LICENSE](LICENSE), [DATA_LICENSE.md](DATA_LICENSE.md) | Code and data licenses |
 
 ## References
